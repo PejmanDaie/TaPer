@@ -29,7 +29,7 @@ public class PageFetcher {
 
     public PageFetcher( RobotsGuard robotsGuard,
                        HostRateLimiter rateLimiter) {
-        this.properties = new ScrapingProperties("");
+        this.properties = new ScrapingProperties(" ");
         this.robotsGuard = robotsGuard;
         this.rateLimiter = rateLimiter;
         this.inFlight = new Semaphore(properties.maxConcurrentFetches());

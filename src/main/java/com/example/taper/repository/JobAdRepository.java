@@ -24,4 +24,10 @@ public interface JobAdRepository extends JpaRepository<JobAd, Long> {
     @RestResource(path = "shortlist", rel = "shortlist")
     List<JobAd> findByMatchScoreGreaterThanEqualOrderByMatchScoreDesc(@Param("minScore") int minScore,
                                                                      Pageable pageable);
+
+    long countByMatchScoreGreaterThanEqual(int minScore);
+
+    @RestResource(path = "byScoreRange", rel = "byScoreRange")
+    List<JobAd> findByMatchScoreBetweenOrderByMatchScoreDesc(@Param("minScore") int minScore,
+                                                             @Param("maxScore") int maxScore);
 }

@@ -1,0 +1,28 @@
+
+###
+GET {{url}}/api/job-sources
+Content-Type: application/json
+
+###
+GET {{url}}/api/job-sources/enabled
+
+###
+GET {{url}}/api/job-sources/{{id}}
+
+###
+POST {{url}}/api/job-sources
+Content-Type: application/json
+
+###
+PUT {{url}}/api/job-sources/{{id}}
+Content-Type: application/json
+
+###
+DELETE {{url}}/api/job-sources/{{id}}
+
+###
+POST {{url}}/api/job-sources/{{id}}/scrape-now
+Content-Type: application/x-www-form-urlencoded
+
+###
+POST {{url}}/api/job-sources/scrape-all
