@@ -9,9 +9,23 @@ GET {{url}}/api/job-sources/enabled
 ###
 GET {{url}}/api/job-sources/{{id}}
 
-###
+### Create a resouce
 POST {{url}}/api/job-sources
 Content-Type: application/json
+
+{
+  "name": "LinkedIn,Java,Denmark",
+  "type":"LINKEDIN_JOB_URLS",
+  "enabled": true,
+  "listingUrl":  "https://www.linkedin.com/jobs/search?keywords=java&location=Denmark&geoId=104514075&trk=public_jobs_jobs-search-bar_search-submit&original_referer=https%3A%2F%2Fwww.linkedin.com%2Fjobs%2Fsearch%3Fkeywords%3DJobs%26location%3Ddenmark%26geoId%3D%26trk%3Dpublic_jobs_jobs-search-bar_search-submit%26position%3D1%26pageNum%3D0&position=1&pageNum=0",
+  "linkSelector": "a.job-link",
+  "keywords": "Java, Spring Boot",
+  "location": "Denmark",
+  "maxJobsPerRun": 50,
+  "minDelayMillis": 2000,
+  "respectRobots": true,
+  "notes": "Libkedin public job board"
+}
 
 ###
 PUT {{url}}/api/job-sources/{{id}}
