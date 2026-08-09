@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 @Service
 @EnableScheduling
@@ -45,13 +46,17 @@ public class ScrapingSchedulerService {
         List<JobSource> enabledSources = jobSourceRepository.findByEnabledTrue();
         log.info("Found {} enabled job sources", enabledSources.size());
 
-        for (JobSource source : enabledSources) {
-            try {
-                scrapeSource(source);
-            } catch (Exception e) {
-                log.error("Error scraping source {}: {}", source.getName(), e.getMessage(), e);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (JobSource source : enabledSources) {
+                executor.submit(() -> {
+                    try {
+                        scrapeSource(source);
+                    } catch (Exception e) {
+                        log.error("Error scraping source {}: {}", source.getName(), e.getMessage(), e);
+                    }
+                });
             }
-        }
+        } //
     }
 
     @Async
