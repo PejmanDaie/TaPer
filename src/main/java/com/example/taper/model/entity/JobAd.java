@@ -219,4 +219,81 @@ public class JobAd {
     public Instant getScoredAt() {
         return scoredAt;
     }
+
+    // Setters for persistence
+    public void setSource(JobSource source) {
+        this.source = source;
+    }
+
+    public void setJobUrl(String jobUrl) {
+        this.jobUrl = jobUrl;
+    }
+
+    public void setContentHash(String contentHash) {
+        this.contentHash = contentHash;
+    }
+
+    public void setVectorId(String vectorId) {
+        this.vectorId = vectorId;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setCompany(String company) {
+        this.company = company;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public void setEmploymentType(String employmentType) {
+        this.employmentType = employmentType;
+    }
+
+    public void setSeniority(String seniority) {
+        this.seniority = seniority;
+    }
+
+    public void setRemotePolicy(String remotePolicy) {
+        this.remotePolicy = remotePolicy;
+    }
+
+    public void setYearsExperienceRequired(Integer yearsExperienceRequired) {
+        this.yearsExperienceRequired = yearsExperienceRequired;
+    }
+
+    public void setMatchScore(int matchScore) {
+        this.matchScore = matchScore;
+    }
+
+    public void setCategory(MatchCategory category) {
+        this.category = category;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
+    }
+
+    public void setReasoning(String reasoning) {
+        this.reasoning = reasoning;
+    }
+
+    public void setMatchedSkills(List<String> matchedSkills) {
+        this.matchedSkills = matchedSkills;
+    }
+
+    public void setMissingSkills(List<String> missingSkills) {
+        this.missingSkills = missingSkills;
+    }
+
+    public void setScrapedAt(Instant scrapedAt) {
+        this.scrapedAt = scrapedAt;
+    }
+
+    public void setScoredAt(Instant scoredAt) {
+        this.scoredAt = scoredAt;
+    }
 }

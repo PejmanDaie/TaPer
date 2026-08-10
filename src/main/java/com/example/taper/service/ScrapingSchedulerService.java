@@ -1,7 +1,7 @@
 package com.example.taper.service;
 
+import com.example.taper.model.entity.JobAd;
 import com.example.taper.model.entity.JobSource;
-import com.example.taper.model.record.JobMatchReport;
 import com.example.taper.repository.JobSourceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,16 +64,13 @@ public class ScrapingSchedulerService {
         log.info("Scraping source: {} ({})", source.getName(), source.getId());
 
         try {
-            JobMatchReport report = jobHuntService.analyseListing(
-                    source.getListingUrl(),
-                    source.getLinkSelector() != null ? source.getLinkSelector() : ""
-            );
-
+            List<JobAd> savedAds = jobHuntService.scrapeAndPersist(source);
+            
             source.setLastRunAt(Instant.now());
             jobSourceRepository.save(source);
 
-            log.info("Source {} completed: {} jobs analyzed, {} matched",
-                    source.getName(), report.total(), report.shortlist().size());
+            log.info("Source {} completed: {} jobs analyzed and persisted",
+                    source.getName(), savedAds.size());
         } catch (IOException e) {
             log.error("Failed to scrape source {}", source.getName(), e);
             throw e;

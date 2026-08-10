@@ -68,4 +68,20 @@ public class ScraperController {
         return "success".equals(response.status()) ? ResponseEntity.ok(response)
                 : ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+
+    @GetMapping("/search/similar")
+    public ResponseEntity<ApiResponseDTO<List<JobAdDTO>>> findSimilarJobs(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "10") int topK) {
+        ApiResponseDTO<List<JobAdDTO>> response = scrapingFacadeService.findSimilarJobs(query, topK);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/search/by-description")
+    public ResponseEntity<ApiResponseDTO<List<JobAdDTO>>> findJobsByDescription(
+            @RequestBody String jobDescription,
+            @RequestParam(defaultValue = "5") int topK) {
+        ApiResponseDTO<List<JobAdDTO>> response = scrapingFacadeService.findSimilarJobs(jobDescription, topK);
+        return ResponseEntity.ok(response);
+    }
 }
