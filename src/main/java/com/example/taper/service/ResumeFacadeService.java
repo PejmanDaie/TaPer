@@ -1,6 +1,7 @@
 package com.example.taper.service;
 
 import com.example.taper.model.dto.ApiResponseDTO;
+import com.example.taper.model.dto.BaseResumeRequestDTO;
 import com.example.taper.model.dto.ResumeDTO;
 import com.example.taper.model.entity.Resume;
 import com.example.taper.repository.ResumeRepository;
@@ -48,6 +49,16 @@ public class ResumeFacadeService {
         } catch (IOException e) {
             log.error("Error uploading resume", e);
             return ApiResponseDTO.error("Failed to upload resume: " + e.getMessage());
+        }
+    }
+
+    @Transactional
+    public ApiResponseDTO<ResumeDTO> saveBaseResume(BaseResumeRequestDTO request) {
+        try {
+            Resume saved = tailoringService.saveTextResume(request.name(), request.fileName(), request.text(), request.latex(), request.makeDefault());
+            return ApiResponseDTO.success(converterService.toResumeDTO(saved), "Base resume and extracted keywords saved");
+        } catch (IllegalArgumentException e) {
+            return ApiResponseDTO.error(e.getMessage());
         }
     }
 

@@ -35,3 +35,6 @@ build/
 
 ### VS Code ###
 .vscode/
+/out/production/TaPer/application.example.properties
+/out/production/TaPer/application.properties
+/out/test/TaPer/application.properties

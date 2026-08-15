@@ -19,18 +19,38 @@ public class ResumeTailoringService {
     private final ResumeRepository resumeRepository;
     private final ChatClient chatClient;
     private final WordToPdfService wordToPdfService;
+    private final ResumeKeywordService keywordService;
 
-    public ResumeTailoringService(ResumeRepository resumeRepository, ChatClient chatClient, WordToPdfService wordToPdfService) {
+    public ResumeTailoringService(ResumeRepository resumeRepository, ChatClient chatClient, WordToPdfService wordToPdfService,
+                                  ResumeKeywordService keywordService) {
         this.resumeRepository = resumeRepository;
         this.chatClient = chatClient;
         this.wordToPdfService = wordToPdfService;
+        this.keywordService = keywordService;
     }
 
     public Resume uploadResume(String name, String fileName, byte[] fileContent) {
         Resume resume = new Resume(name, fileName);
         resume.setWordFileContent(fileContent);
+        resume.setBaseText(extractTextFromWord(fileContent));
         Resume saved = resumeRepository.save(resume);
+        keywordService.extractAndStore(saved);
         log.info("Uploaded resume: {} ({})", name, saved.getId());
+        return saved;
+    }
+
+    public Resume saveTextResume(String name, String fileName, String text, String latex, boolean makeDefault) {
+        if (text == null || text.isBlank()) throw new IllegalArgumentException("Resume text is required");
+        Resume resume = new Resume(name == null || name.isBlank() ? "Base resume" : name,
+                fileName == null || fileName.isBlank() ? "resume.txt" : fileName);
+        resume.setBaseText(text);
+        resume.setBaseLatex(latex);
+        resume.setDefault(makeDefault);
+        if (makeDefault) resumeRepository.findByIsDefaultTrue().ifPresent(existing -> {
+            existing.setDefault(false); resumeRepository.save(existing);
+        });
+        Resume saved = resumeRepository.save(resume);
+        keywordService.extractAndStore(saved);
         return saved;
     }
 

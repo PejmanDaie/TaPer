@@ -23,6 +23,14 @@ public class Resume {
     @Lob
     private byte[] pdfFileContent;
 
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String baseText;
+
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String baseLatex;
+
     @Column(length = 4000)
     private String notes;
 
@@ -86,6 +94,11 @@ public class Resume {
     public void setPdfFileContent(byte[] pdfFileContent) {
         this.pdfFileContent = pdfFileContent;
     }
+
+    public String getBaseText() { return baseText; }
+    public void setBaseText(String baseText) { this.baseText = baseText; }
+    public String getBaseLatex() { return baseLatex; }
+    public void setBaseLatex(String baseLatex) { this.baseLatex = baseLatex; }
 
     public String getNotes() {
         return notes;

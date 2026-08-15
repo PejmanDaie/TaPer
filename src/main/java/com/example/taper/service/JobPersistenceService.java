@@ -28,10 +28,13 @@ public class JobPersistenceService {
 
     private final JobAdRepository jobAdRepository;
     private final VectorStoreService vectorStoreService;
+    private final JobScoringService scoringService;
 
-    public JobPersistenceService(JobAdRepository jobAdRepository, VectorStoreService vectorStoreService) {
+    public JobPersistenceService(JobAdRepository jobAdRepository, VectorStoreService vectorStoreService,
+                                 JobScoringService scoringService) {
         this.jobAdRepository = jobAdRepository;
         this.vectorStoreService = vectorStoreService;
+        this.scoringService = scoringService;
     }
 
     /**
@@ -52,10 +55,12 @@ public class JobPersistenceService {
         // Check if we've already seen this exact content
         if (jobAdRepository.existsByContentHash(contentHash)) {
             log.debug("Job ad already exists (content hash: {}), skipping storage", contentHash);
-            return jobAdRepository.findAll().stream()
+            JobAd duplicate = jobAdRepository.findAll().stream()
                     .filter(ad -> contentHash.equals(ad.getContentHash()))
                     .findFirst()
                     .orElse(null);
+            if (duplicate != null) scoringService.score(duplicate, posting.rawDescription());
+            return duplicate;
         }
 
         // Check if we've already seen this URL (different content, same URL)
@@ -71,7 +76,9 @@ public class JobPersistenceService {
                     vectorStoreService.deleteJobAd(existing.getVectorId());
                 }
                 updateJobAd(existing, posting, matchResult, contentHash, now);
-                return jobAdRepository.save(existing);
+                JobAd updated = jobAdRepository.save(existing);
+                scoringService.score(updated, posting.rawDescription());
+                return updated;
             }
         }
 
@@ -83,6 +90,7 @@ public class JobPersistenceService {
         String vectorId = vectorStoreService.storeJobAd(saved);
         saved.setVectorId(vectorId);
         saved = jobAdRepository.save(saved);
+        scoringService.score(saved, posting.rawDescription());
 
         log.info("Saved new job ad: {} ({}); score: {}; vector ID: {}",
                 jobAd.getTitle(), jobAd.getCompany(), jobAd.getMatchScore(), vectorId);

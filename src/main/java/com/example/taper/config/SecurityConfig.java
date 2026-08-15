@@ -16,13 +16,20 @@ public class SecurityConfig {
             .authorizeHttpRequests(authz -> authz
                 // Allow public access to job sources endpoints
                 .requestMatchers("/api/job-sources/**").permitAll()
+                .requestMatchers("/api/resume/**").permitAll()
                 // Allow public access to health check endpoints
                 .requestMatchers("/actuator/**").permitAll()
                 .requestMatchers("/health").permitAll()
+                .requestMatchers("/login", "/css/**", "/js/**").permitAll()
                 // All other requests require authentication
                 .anyRequest().authenticated()
             )
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+            .formLogin(form -> form
+                    .loginPage("/login")
+                    .defaultSuccessUrl("/", true)
+                    .permitAll())
+            .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
             .httpBasic(basic -> {});
 
         return http.build();

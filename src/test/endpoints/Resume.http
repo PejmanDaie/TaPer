@@ -1,0 +1,11 @@
+###
+POST {{url}}/api/resume
+Content-Type: application/json
+
+{
+  "name": "Base Denmark",
+  "fileName": "PejmanDaei",
+  "text": "This is the base resume",
+  "latex": "",
+  "makeDefault" : true
+}

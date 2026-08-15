@@ -1,0 +1,10 @@
+{
+  "user_id": 1,
+  "likes": [
+    {
+      "job_id": "sample-job-1",
+      "url": "https://example.com/jobs/sample-job-1",
+      "title": "Senior Software Engineer"
+    }
+  ]
+}

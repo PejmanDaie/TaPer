@@ -1,9 +1,12 @@
 package com.example.taper.controller;
 
 import com.example.taper.model.dto.ApiResponseDTO;
+import com.example.taper.model.dto.BaseResumeRequestDTO;
 import com.example.taper.model.dto.ResumeDTO;
 import com.example.taper.model.dto.ResumeTailorRequestDTO;
 import com.example.taper.service.ResumeFacadeService;
+import com.example.taper.service.ResumeKeywordService;
+import com.example.taper.service.TailoredResumeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -22,9 +25,44 @@ public class ResumeController {
     private static final Logger log = LoggerFactory.getLogger(ResumeController.class);
 
     private final ResumeFacadeService resumeFacadeService;
+    private final ResumeKeywordService keywordService;
+    private final TailoredResumeService tailoredResumeService;
 
-    public ResumeController(ResumeFacadeService resumeFacadeService) {
+    public ResumeController(ResumeFacadeService resumeFacadeService, ResumeKeywordService keywordService,
+                            TailoredResumeService tailoredResumeService) {
         this.resumeFacadeService = resumeFacadeService;
+        this.keywordService = keywordService;
+        this.tailoredResumeService = tailoredResumeService;
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponseDTO<ResumeDTO>> saveBaseResume(@RequestBody BaseResumeRequestDTO request) {
+        ApiResponseDTO<ResumeDTO> response = resumeFacadeService.saveBaseResume(request);
+        return "success".equals(response.status()) ? ResponseEntity.status(HttpStatus.CREATED).body(response)
+                : ResponseEntity.badRequest().body(response);
+    }
+
+    @GetMapping("/{resumeId}/keywords")
+    public List<String> keywords(@PathVariable Long resumeId) {
+        return keywordService.keywords(resumeId);
+    }
+
+    @PostMapping("/{resumeId}/tailored")
+    public ResponseEntity<?> tailorToLatex(@PathVariable Long resumeId, @RequestBody ResumeTailorRequestDTO request) {
+        try {
+            return ResponseEntity.ok(tailoredResumeService.tailor(resumeId, request.jobDescription()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(ApiResponseDTO.error(e.getMessage()));
+        }
+    }
+
+    @GetMapping("/tailored/{tailoredId}/download/pdf")
+    public ResponseEntity<byte[]> downloadTailoredPdf(@PathVariable Long tailoredId) {
+        var result = tailoredResumeService.get(tailoredId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tailored-resume-" + tailoredId + ".pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(result.getPdfContent());
     }
 
     @PostMapping("/upload")
