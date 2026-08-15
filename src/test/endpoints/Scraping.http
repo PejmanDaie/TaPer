@@ -1,0 +1,26 @@
+### Start an ad-hoc listing scrape
+POST {{url}}/api/scraping/start?listingUrl=https%3A%2F%2Fjobs.example.org%2Fsearch%3Fq%3Djava&linkSelector=a.job-link
+
+### Scraping status
+GET {{url}}/api/scraping/status
+
+### Paginated results
+GET {{url}}/api/scraping/results?page=0&size=20&sortBy=matchScore&direction=DESC
+
+### Results within score range
+GET {{url}}/api/scraping/results/by-score?minScore=70&maxScore=100
+
+### Result detail
+GET {{url}}/api/scraping/results/1
+
+### Semantic job search
+GET {{url}}/api/scraping/search/similar?query=senior%20java%20spring%20boot&topK=10
+
+### Semantic search using a full job description
+POST {{url}}/api/scraping/search/by-description?topK=5
+Content-Type: text/plain
+
+Senior backend engineer with Java, Spring Boot, PostgreSQL and Kafka experience.
+
+### Error sample: missing required listingUrl -> application/problem+json
+POST {{url}}/api/scraping/start

@@ -15,7 +15,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Handles persistence of job ads to both relational DB and vector store.
@@ -103,18 +105,27 @@ public class JobPersistenceService {
      *
      * @param source the job source
      * @param postings the scraped job postings
-     * @param matchResults the scored match results (must match postings in order)
+     * @param matchResults successfully scored results; failed matches may be absent
      * @return list of saved JobAd entities
      */
     @Transactional
     public List<JobAd> saveJobAds(JobSource source, List<JobPosting> postings, List<MatchResult> matchResults) {
-        if (postings.size() != matchResults.size()) {
-            throw new IllegalArgumentException("Postings and match results count mismatch");
+        Map<String, MatchResult> resultsByUrl = new HashMap<>();
+        for (MatchResult result : matchResults) {
+            if (result != null && result.sourceUrl() != null) {
+                resultsByUrl.put(result.sourceUrl(), result);
+            }
         }
 
         List<JobAd> saved = new java.util.ArrayList<>();
-        for (int i = 0; i < postings.size(); i++) {
-            JobAd jobAd = saveJobAd(source, postings.get(i), matchResults.get(i));
+        for (JobPosting posting : postings) {
+            MatchResult result = resultsByUrl.get(posting.sourceUrl());
+            if (result == null) {
+                log.warn("Dropping unmatched posting {}; the other successfully matched jobs will still be stored",
+                        posting.sourceUrl());
+                continue;
+            }
+            JobAd jobAd = saveJobAd(source, posting, result);
             if (jobAd != null) {
                 saved.add(jobAd);
             }

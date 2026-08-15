@@ -9,6 +9,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 @Service
@@ -30,12 +31,29 @@ public class ResumeTailoringService {
     }
 
     public Resume uploadResume(String name, String fileName, byte[] fileContent) {
+        if (fileName != null && fileName.toLowerCase().endsWith(".txt")) {
+            return uploadLatexText(name, fileName, fileContent);
+        }
         Resume resume = new Resume(name, fileName);
         resume.setWordFileContent(fileContent);
         resume.setBaseText(extractTextFromWord(fileContent));
         Resume saved = resumeRepository.save(resume);
         keywordService.extractAndStore(saved);
         log.info("Uploaded resume: {} ({})", name, saved.getId());
+        return saved;
+    }
+
+    private Resume uploadLatexText(String name, String fileName, byte[] fileContent) {
+        String latex = new String(fileContent, StandardCharsets.UTF_8);
+        if (latex.isBlank()) {
+            throw new IllegalArgumentException("Resume file is empty");
+        }
+        Resume resume = new Resume(name, fileName);
+        resume.setBaseText(latex);
+        resume.setBaseLatex(latex);
+        Resume saved = resumeRepository.save(resume);
+        keywordService.extractAndStore(saved);
+        log.info("Uploaded LaTeX resume text: {} ({})", name, saved.getId());
         return saved;
     }
 
@@ -97,8 +115,13 @@ public class ResumeTailoringService {
 
     private String generateTailoredResume(String resumeText, String jobDescription) {
         String prompt = String.format("""
+                Act as a recruiter for role. Review my resume below and highlight weak areas, overused buzzwords, and missing metrics. Be brutally honest.
+                Tailor this resume to fit this specific job description. Highlight matching experience and reword sections to match the language used.
+                Rephrase the experience section to highlight impact, results, and transferable skills using action verbs and quantifiable outcomes.
+                Rewrite this resume to sound more results-driven, quantifiable, and compelling for role. Focus on achievements, not just duties.
+                Update this resume to be fully optimized for Applicant Tracking Systems (ATS) for the role of role. Use industry-specific keywords naturally.
+                        
                 You are an expert resume writer. Tailor the following resume to match the job description.
-                
                 Keep the same overall structure and format. Emphasize relevant skills and experiences.
                 Use keywords from the job description. Make it concise and impactful.
                 Only modify content, keep the formatting information.

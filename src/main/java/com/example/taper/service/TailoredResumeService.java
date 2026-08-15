@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class TailoredResumeService {
     private static final String PROMPT = """
-        Act as a brutally honest recruiter and expert resume writer for the target role. Keep the base resume's LaTeX infrastructure, section order, and factual truth. Never invent employers, dates, qualifications, or metrics.
-        Review weak areas, overused buzzwords, and missing metrics internally. Tailor the resume to the job description; mirror relevant language naturally. Rephrase experience with action verbs, impact, results, transferable skills, and only metrics supported by the base resume. Make it results-driven and ATS optimized. Return a complete compilable LaTeX document only, without markdown fences or explanation.
+        Act as a brutally honest recruiter and expert resume writer for the target role. The base resume is an immutable LaTeX template. Preserve its document class, preamble, packages, custom commands, environments, section order, whitespace-sensitive commands, and layout structure exactly. Edit only human-readable resume content inside the existing structure. Do not add or remove sections, commands, environments, spacing, margins, or page-layout instructions. Never invent employers, dates, qualifications, or metrics.
+        Review weak areas internally. Tailor wording to the job description using only supported facts. Return the complete compilable LaTeX document only, without markdown fences or explanation.
 
         BASE RESUME:
         %s

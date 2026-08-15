@@ -34,8 +34,8 @@ public class ResumeFacadeService {
     @Transactional
     public ApiResponseDTO<ResumeDTO> uploadResume(MultipartFile file, String name) {
         try {
-            if (!isWordDocument(file.getOriginalFilename())) {
-                return ApiResponseDTO.error("Only Word documents (.docx) are supported");
+            if (!isSupportedResume(file.getOriginalFilename())) {
+                return ApiResponseDTO.error("Only LaTeX text (.txt) and Word (.doc/.docx) resumes are supported");
             }
 
             byte[] fileContent = file.getBytes();
@@ -148,7 +148,9 @@ public class ResumeFacadeService {
         }
     }
 
-    private boolean isWordDocument(String fileName) {
-        return fileName != null && (fileName.endsWith(".docx") || fileName.endsWith(".doc"));
+    private boolean isSupportedResume(String fileName) {
+        if (fileName == null) return false;
+        String normalized = fileName.toLowerCase();
+        return normalized.endsWith(".docx") || normalized.endsWith(".doc") || normalized.endsWith(".txt");
     }
 }

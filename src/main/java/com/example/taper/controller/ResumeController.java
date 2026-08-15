@@ -49,20 +49,28 @@ public class ResumeController {
 
     @PostMapping("/{resumeId}/tailored")
     public ResponseEntity<?> tailorToLatex(@PathVariable Long resumeId, @RequestBody ResumeTailorRequestDTO request) {
-        try {
-            return ResponseEntity.ok(tailoredResumeService.tailor(resumeId, request.jobDescription()));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(ApiResponseDTO.error(e.getMessage()));
-        }
+        return ResponseEntity.ok(tailoredResumeService.tailor(resumeId, request.jobDescription()));
     }
 
     @GetMapping("/tailored/{tailoredId}/download/pdf")
     public ResponseEntity<byte[]> downloadTailoredPdf(@PathVariable Long tailoredId) {
         var result = tailoredResumeService.get(tailoredId);
+        if (result.getPdfContent() == null || result.getPdfContent().length == 0) {
+            throw new IllegalStateException("PDF is not available for tailored resume: " + tailoredId);
+        }
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tailored-resume-" + tailoredId + ".pdf")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(result.getPdfContent());
+    }
+
+    @GetMapping(value = "/tailored/{tailoredId}/download/txt", produces = MediaType.TEXT_PLAIN_VALUE)
+    public ResponseEntity<String> downloadTailoredText(@PathVariable Long tailoredId) {
+        var result = tailoredResumeService.get(tailoredId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tailored-resume-" + tailoredId + ".txt")
+                .contentType(MediaType.TEXT_PLAIN)
+                .body(result.getLatexContent());
     }
 
     @PostMapping("/upload")
